@@ -1,0 +1,39 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+dist-server/
+coverage/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Logs and runtime output
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Local test uploads and reference photos
+pics/
+uploads/
+tmp/
+
+# Generated planning/render artifacts
+rendered-harness-plan/
+rendered-pdf/
+build_harness_plan*.py
+*.pdf
+*.docx
+mold-triage-architecture*.png
+mold-triage-architecture.svg
+
+# OS and editor noise
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
