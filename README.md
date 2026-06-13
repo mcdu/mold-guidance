@@ -3,6 +3,9 @@
 MoldNote is a mobile-friendly agent harness prototype for apartment tenants who
 want to document a possible moisture or mold concern.
 
+It guides tenants through documenting a mold or moisture situation and deciding
+what to ask maintenance or remediation professionals to inspect.
+
 Each incident accepts up to five photos of the same affected area. Different
 rooms or locations should be documented as separate incidents.
 
