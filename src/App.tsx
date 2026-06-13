@@ -15,7 +15,7 @@ import {
 } from "../shared/contracts";
 
 type AppStep = "upload" | "intake" | "questions" | "result";
-type Mode = "mock" | "live";
+type AiStatus = "checking" | "ready" | "missing";
 type AnswerSource = "photo" | "user";
 type EditableEstimate = QuestionId | "location" | "moistureContext";
 
@@ -221,11 +221,7 @@ export default function App() {
   const [step, setStep] = useState<AppStep>("upload");
   const [files, setFiles] = useState<File[]>([]);
   const [location, setLocation] = useState("");
-  const [mode, setMode] = useState<Mode>("mock");
-  const [liveAvailable, setLiveAvailable] = useState(false);
-  const [mockScenario, setMockScenario] = useState<
-    "small_patch" | "water_damage" | "uncertain"
-  >("small_patch");
+  const [aiStatus, setAiStatus] = useState<AiStatus>("checking");
   const [intake, setIntake] = useState<IntakeResponse | null>(null);
   const [excludedPhotoIds, setExcludedPhotoIds] = useState<string[]>([]);
   const [confirmedPhotoIds, setConfirmedPhotoIds] = useState<string[]>([]);
@@ -268,8 +264,10 @@ export default function App() {
   useEffect(() => {
     fetch("/api/health")
       .then((response) => response.json())
-      .then((data) => setLiveAvailable(data.mode === "live-available"))
-      .catch(() => setLiveAvailable(false));
+      .then((data) =>
+        setAiStatus(data.mode === "live-available" ? "ready" : "missing")
+      )
+      .catch(() => setAiStatus("missing"));
   }, []);
 
   const currentQuestionId = questionQueue[questionIndex];
@@ -288,47 +286,42 @@ export default function App() {
     setFiles((current) => current.filter((_, itemIndex) => itemIndex !== index));
   }
 
-  async function useDemoPhoto() {
-    const response = await fetch("/demo-wall.png");
-    const blob = await response.blob();
-    setFiles([new File([blob], "illustrative-bathroom-wall.png", { type: "image/png" })]);
-    setError("");
-  }
-
   async function handleAnalyze() {
+    if (aiStatus !== "ready") {
+      setError("Live analysis is not configured yet. Add the server OpenAI API key, then refresh.");
+      return;
+    }
     if (!files.length) {
       setError("Add at least one photo to start the incident record.");
       return;
     }
     setBusy(true);
-    setBusyMessage(mode === "live" ? "Checking photos…" : "Preparing evidence…");
+    setBusyMessage("Checking photos…");
     setError("");
 
     try {
-      if (mode === "live") {
-        const intakeForm = new FormData();
-        files.forEach((file) => intakeForm.append("photos", file));
-        const intakeResponse = await fetch("/api/intake", {
-          method: "POST",
-          body: intakeForm
-        });
-        const intakePayload = await intakeResponse.json();
-        if (!intakeResponse.ok) {
-          throw new Error(intakePayload.error || "Photo intake failed.");
-        }
-        const parsedIntake = intakeResponseSchema.parse(intakePayload);
-        setIntake(parsedIntake);
-        const blockedIds = parsedIntake.photos
-          .filter(isBlockedPhoto)
-          .map((photo) => photo.photoId);
-        setExcludedPhotoIds(blockedIds);
-        setConfirmedPhotoIds([]);
+      const intakeForm = new FormData();
+      files.forEach((file) => intakeForm.append("photos", file));
+      const intakeResponse = await fetch("/api/intake", {
+        method: "POST",
+        body: intakeForm
+      });
+      const intakePayload = await intakeResponse.json();
+      if (!intakeResponse.ok) {
+        throw new Error(intakePayload.error || "Photo intake failed.");
+      }
+      const parsedIntake = intakeResponseSchema.parse(intakePayload);
+      setIntake(parsedIntake);
+      const blockedIds = parsedIntake.photos
+        .filter(isBlockedPhoto)
+        .map((photo) => photo.photoId);
+      setExcludedPhotoIds(blockedIds);
+      setConfirmedPhotoIds([]);
 
-        if (parsedIntake.requiresReview) {
-          setStep("intake");
-          window.scrollTo({ top: 0, behavior: "smooth" });
-          return;
-        }
+      if (parsedIntake.requiresReview) {
+        setStep("intake");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        return;
       }
 
       setBusyMessage("Analyzing the affected area…");
@@ -344,8 +337,7 @@ export default function App() {
     const form = new FormData();
     selectedFiles.forEach((file) => form.append("photos", file));
     form.append("location", location.trim());
-    form.append("mode", mode);
-    form.append("mockScenario", mockScenario);
+    form.append("mode", "live");
 
     const response = await fetch("/api/analyze", { method: "POST", body: form });
     const payload = await response.json();
@@ -623,51 +615,20 @@ ${assessment.disclaimer}
               </p>
             </div>
 
-            <div className="mode-card">
-              <div>
-                <strong>Analysis mode</strong>
-                <small>
-                  {liveAvailable
-                    ? "A server API key is configured."
-                    : "No API key found. Mock mode is ready for the demo."}
-                </small>
-              </div>
-              <div className="segmented" role="group" aria-label="Analysis mode">
-                <button
-                  className={mode === "mock" ? "active" : ""}
-                  onClick={() => setMode("mock")}
-                  type="button"
-                >
-                  Mock
-                </button>
-                <button
-                  className={mode === "live" ? "active" : ""}
-                  onClick={() => setMode("live")}
-                  disabled={!liveAvailable}
-                  type="button"
-                >
-                  Live AI
-                </button>
-              </div>
-            </div>
-
-            {mode === "mock" && (
-              <div className="mock-banner">
+            {aiStatus !== "ready" && (
+              <div className="config-banner">
                 <Icon name="info" size={20} />
                 <div>
-                  <strong>Demo mode does not inspect your photo.</strong>
-                  <p>Choose simulated visual evidence, then test the real interview, rules, guardrails, and report.</p>
-                  <select
-                    value={mockScenario}
-                    onChange={(event) =>
-                      setMockScenario(event.target.value as typeof mockScenario)
-                    }
-                    aria-label="Mock visual evidence"
-                  >
-                    <option value="small_patch">Small localized patch</option>
-                    <option value="water_damage">Visible water damage</option>
-                    <option value="uncertain">Unclear or low-quality photo</option>
-                  </select>
+                  <strong>
+                    {aiStatus === "checking"
+                      ? "Checking live analysis configuration…"
+                      : "Live analysis is not configured."}
+                  </strong>
+                  <p>
+                    {aiStatus === "checking"
+                      ? "MoldNote is confirming that the server API key is available."
+                      : "Add the server OpenAI API key before starting an assessment."}
+                  </p>
                 </div>
               </div>
             )}
@@ -696,11 +657,6 @@ ${assessment.disclaimer}
                       <strong>Take or choose photos of this area</strong>
                       <small>Up to 5 · JPEG, PNG, WEBP or GIF · 5 MB each</small>
                     </label>
-                    {mode === "mock" && (
-                      <button className="demo-photo-button" type="button" onClick={useDemoPhoto}>
-                        Use built-in illustrative photo
-                      </button>
-                    )}
                   </>
                 ) : (
                   <div className="photo-grid">
@@ -753,7 +709,12 @@ ${assessment.disclaimer}
 
               {error && <div className="error-message">{error}</div>}
 
-              <button className="primary-button" type="button" onClick={handleAnalyze} disabled={busy}>
+              <button
+                className="primary-button"
+                type="button"
+                onClick={handleAnalyze}
+                disabled={busy || aiStatus !== "ready"}
+              >
                 {busy ? <span className="spinner" /> : <Icon name="spark" size={20} />}
                 {busy ? busyMessage : "Start guided assessment"}
                 {!busy && <Icon name="arrow" size={20} />}
@@ -965,7 +926,6 @@ ${assessment.disclaimer}
           <section className="screen questions-screen">
             <div className="evidence-card">
               <div className="evidence-header">
-                <span className={`mode-pill ${analysis.mode}`}>{analysis.mode === "live" ? "Live analysis" : "Mock evidence"}</span>
                 <span>Photo observations</span>
               </div>
               <ul>

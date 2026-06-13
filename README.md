@@ -31,9 +31,10 @@ cp .env.example .env
 npm run dev
 ```
 
-Open `http://localhost:5173`.
+Add `OPENAI_API_KEY` to `.env`, then open `http://localhost:5173`.
 
-The app starts in clearly labeled mock mode and works without an API key.
+The public app requires live image analysis. If the server API key is missing,
+the UI blocks new assessments with a configuration warning.
 
 ## Enable live image analysis
 
@@ -51,7 +52,7 @@ Never put the key in frontend code or commit `.env`.
 
 ### Inspect the OpenAI call
 
-After a Live AI analysis in `npm run dev`, expand **OpenAI API debug** below
+After a live analysis in `npm run dev`, expand **OpenAI API debug** below
 the harness trace. It shows the request settings and prompt, attachment
 thumbnails, and the raw Responses API object including token usage.
 
@@ -84,10 +85,7 @@ photo intake
   -> report and trace
 ```
 
-Mock mode simulates only the visual extraction stage. The interview, rules,
-guardrails, report generation, and trace are the real application code.
-
-Live mode uses two model calls. The first screens and groups each photo. When
+The app uses two model calls. The first screens and groups each photo. When
 all photos are usable and show one area, the app moves directly into visual
 analysis without showing another step. A review screen appears only for a
 possible identifying/privacy issue, an unusable photo, or multiple detected

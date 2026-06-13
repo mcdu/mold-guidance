@@ -212,62 +212,7 @@ h2 {
   margin: 0 auto;
 }
 
-.mode-card {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 18px;
-  background: rgba(255, 255, 255, 0.7);
-  border: 1px solid var(--line);
-  padding: 14px 16px 14px 20px;
-  border-radius: 16px;
-  margin-bottom: 14px;
-}
-
-.mode-card > div:first-child {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-
-.mode-card strong {
-  font-size: 14px;
-}
-
-.mode-card small {
-  color: var(--muted);
-  font-size: 12px;
-}
-
-.segmented {
-  background: #e8ede9;
-  padding: 3px;
-  border-radius: 11px;
-  display: flex;
-}
-
-.segmented button {
-  border: 0;
-  background: transparent;
-  border-radius: 8px;
-  padding: 8px 13px;
-  font-size: 12px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.segmented button.active {
-  background: white;
-  color: var(--green);
-  box-shadow: 0 2px 7px rgba(23, 49, 42, 0.1);
-}
-
-.segmented button:disabled {
-  cursor: not-allowed;
-  opacity: 0.42;
-}
-
-.mock-banner {
+.config-banner {
   display: flex;
   gap: 12px;
   border: 1px solid #f1c8af;
@@ -278,32 +223,21 @@ h2 {
   margin-bottom: 18px;
 }
 
-.mock-banner svg {
+.config-banner svg {
   flex: 0 0 auto;
   margin-top: 2px;
 }
 
-.mock-banner strong {
+.config-banner strong {
   display: block;
   font-size: 13px;
   margin-bottom: 4px;
 }
 
-.mock-banner p {
+.config-banner p {
   font-size: 12px;
   line-height: 1.5;
-  margin-bottom: 10px;
-}
-
-.mock-banner select {
-  width: 100%;
-  color: #67361f;
-  background: rgba(255, 255, 255, 0.7);
-  border: 1px solid #e6b698;
-  padding: 9px 10px;
-  border-radius: 9px;
-  font-size: 12px;
-  outline: none;
+  margin-bottom: 0;
 }
 
 .form-card {
@@ -393,19 +327,6 @@ h2 {
 .photo-drop small {
   color: var(--muted);
   font-size: 12px;
-}
-
-.demo-photo-button {
-  width: 100%;
-  border: 0;
-  background: transparent;
-  color: var(--green);
-  margin-top: 11px;
-  cursor: pointer;
-  font-size: 12px;
-  font-weight: 700;
-  text-decoration: underline;
-  text-underline-offset: 3px;
 }
 
 .photo-grid {
@@ -764,24 +685,6 @@ h2 {
   font-size: 13px;
   font-weight: 700;
   margin-bottom: 12px;
-}
-
-.mode-pill {
-  border-radius: 999px;
-  padding: 5px 8px;
-  font-size: 10px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-.mode-pill.mock {
-  background: #ffe2d2;
-  color: #954421;
-}
-
-.mode-pill.live {
-  background: var(--green);
-  color: white;
 }
 
 .evidence-card ul {
@@ -1564,19 +1467,6 @@ footer {
 
   .hero-copy p {
     font-size: 16px;
-  }
-
-  .mode-card {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-
-  .segmented {
-    width: 100%;
-  }
-
-  .segmented button {
-    flex: 1;
   }
 
   .form-card {

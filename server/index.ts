@@ -56,7 +56,7 @@ app.post("/api/intake", async (request, reply) => {
     }
     if (!process.env.OPENAI_API_KEY) {
       return reply.code(503).send({
-        error: "Live analysis is not configured. Add OPENAI_API_KEY or switch to mock mode."
+        error: "Live analysis is not configured. Add OPENAI_API_KEY on the server."
       });
     }
     return await screenPhotoIntake(
@@ -83,7 +83,7 @@ app.post("/api/analyze", async (request, reply) => {
     const requestedLive = fields.mode === "live";
     if (requestedLive && !process.env.OPENAI_API_KEY) {
       return reply.code(503).send({
-        error: "Live analysis is not configured. Add OPENAI_API_KEY or switch to mock mode."
+        error: "Live analysis is not configured. Add OPENAI_API_KEY on the server."
       });
     }
     return await analyzeImages(
